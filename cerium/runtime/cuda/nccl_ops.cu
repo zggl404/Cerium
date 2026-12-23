@@ -34,6 +34,14 @@ namespace NCCL {
 
 namespace {
 
+// Older NCCL headers have no collnetEnable member. Keep their default policy.
+template <typename Config>
+auto enableCollNet(Config &config, int) -> decltype(config.collnetEnable = 1, void()) {
+  config.collnetEnable = 1;
+}
+
+template <typename Config> void enableCollNet(Config &, ...) {}
+
 void checkCudaResult(cudaError_t err, const char *file, const int line) {
   if (err != cudaSuccess) {
     throw std::runtime_error(std::string("CUDA Runtime Error at: ") + file +
@@ -188,7 +196,7 @@ void ncclInit(const size_t devices) {
 
   ncclConfig_t nccl_config = NCCL_CONFIG_INITIALIZER;
   nccl_config.blocking = 0;
-  nccl_config.collnetEnable = 1;
+  enableCollNet(nccl_config, 0);
   // NCCL_CTA_POLICY_ZERO to enable zero-CTA optimization whenever possible
   // nccl_config.CTAPolicy = NCCL_CTA_POLICY_ZERO;
   // nccl_config.CTAPolicy = NCCL_CTA_POLICY_EFFICIENCY;

@@ -45,13 +45,22 @@ void addEdge(GraphPtr &graph, const std::vector<NodePtr> &predecessors,
   for (auto &child : children) {
     child_nodes.push_back(child->node_);
   }
+#if CUDART_VERSION >= 13000
   cudaGraphAddDependencies(graph->graph_, nodes.data(), child_nodes.data(), nullptr,
                            nodes.size());
+#else
+  cudaGraphAddDependencies(graph->graph_, nodes.data(), child_nodes.data(),
+                           nodes.size());
+#endif
   CHECK_CUDA_ERROR();
 }
 
 void addSingleEdge(GraphPtr &graph, const NodePtr &pred, const NodePtr &child) {
+#if CUDART_VERSION >= 13000
   cudaGraphAddDependencies(graph->graph_, &(pred->node_), &(child->node_), nullptr, 1);
+#else
+  cudaGraphAddDependencies(graph->graph_, &(pred->node_), &(child->node_), 1);
+#endif
   CHECK_CUDA_ERROR();
 }
 

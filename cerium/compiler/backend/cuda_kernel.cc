@@ -2586,8 +2586,13 @@ std::ostream &FusedKernel::write_function_cugraph(std::ostream &s,
       << kernel_idx_ << "_1, gridSize1, blockSize1, 0, (void**)args1);\n";
     s << indent(indent_depth) << "CHECK_CUDA_ERROR();\n";
 
-    s << indent(indent_depth)
-      << "cudaGraphAddDependencies(graph, &node0, &node1, nullptr, 1);\n";
+    s << "#if CUDART_VERSION >= 13000\n"
+      << indent(indent_depth)
+      << "cudaGraphAddDependencies(graph, &node0, &node1, nullptr, 1);\n"
+      << "#else\n"
+      << indent(indent_depth)
+      << "cudaGraphAddDependencies(graph, &node0, &node1, 1);\n"
+      << "#endif\n";
 
     s << indent(indent_depth) << "CHECK_CUDA_ERROR();\n";
 

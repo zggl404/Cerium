@@ -94,7 +94,11 @@ _function_ntt_cugraph_(cudaGraph_t &graph, cudaGraphNode_t &node0,
   node1 = set_kernel_node_params(graph, (void *)_kernel_ntt_1, gridSize1,
                                  blockSize1, 0, (void **)kernel_args_stage1);
   CHECK_CUDA_ERROR();
+#if CUDART_VERSION >= 13000
   cudaGraphAddDependencies(graph, &node0, &node1, nullptr, 1);
+#else
+  cudaGraphAddDependencies(graph, &node0, &node1, 1);
+#endif
   CHECK_CUDA_ERROR();
 }
 
@@ -192,7 +196,11 @@ __host__ void _function_sud_cugraph_(
   node1 = set_kernel_node_params(graph, (void *)_kernel_sud_1, gridSize1,
                                  blockSize1, 0, (void **)kernel_args_stage1);
   CHECK_CUDA_ERROR();
+#if CUDART_VERSION >= 13000
   cudaGraphAddDependencies(graph, &node0, &node1, nullptr, 1);
+#else
+  cudaGraphAddDependencies(graph, &node0, &node1, 1);
+#endif
   CHECK_CUDA_ERROR();
 }
 
@@ -275,7 +283,11 @@ _function_int_cugraph_(cudaGraph_t &graph, cudaGraphNode_t &node0,
   node1 = set_kernel_node_params(graph, (void *)_kernel_int_1, gridSize1,
                                  blockSize1, 0, (void **)kernel_args_stage1);
   CHECK_CUDA_ERROR();
+#if CUDART_VERSION >= 13000
   cudaGraphAddDependencies(graph, &node0, &node1, nullptr, 1);
+#else
+  cudaGraphAddDependencies(graph, &node0, &node1, 1);
+#endif
   CHECK_CUDA_ERROR();
 }
 

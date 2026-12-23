@@ -96,6 +96,41 @@ The runner detects visible GPUs and evaluates supported 1-, 2-, 4-, and 8-GPU co
 
 To obtain access to the Llama 3.1-8B model weights, visit [`meta-llama/Llama-3.1-8B`](https://huggingface.co/meta-llama/Llama-3.1-8B), then follow the Llama setup guide.
 
+## Native ResNet-20 profiling on A100
+
+Inside an existing Linux CUDA 12.x development container, use the native entry
+point from the repository root. It builds only the single-GPU B33 workload for
+SM 80. It invokes CMake, Make and Nsight Systems directly and does not start
+another container.
+
+```bash
+git clone --recursive --branch codex/resnet20-six-category-profile \
+  https://github.com/zggl404/Cerium.git
+cd Cerium
+bash benchmarks/resnet20/profile_native.sh
+```
+
+Use a CUDA toolkit with `nvcc`, a compatible C++17 host compiler, Git, Make,
+CMake 3.22+, Python 3 with development headers and pip, and NCCL development
+files. Profiling additionally needs a visible GPU, `nsys`, `libcudart.so` and
+`libnvToolsExt.so.1`. The first build retrieves SEAL 4.1.1 and fmt 9.1.0
+under `.native/` and installs NumPy and tqdm there if missing. To reuse local
+dependencies, set `SEAL_DIR` to the folder containing `SEALConfig.cmake` and
+put the fmt 9.1.0 sources under `.native/fmt/`.
+
+| Command | Purpose |
+| --- | --- |
+| `bash benchmarks/resnet20/profile_native.sh check` | Check the toolchain, Python packages and profiler before building. CMake checks NCCL and SEAL at build time. |
+| `bash benchmarks/resnet20/profile_native.sh build` | Compile without profiling. No Nsight Systems installation is required. |
+| `bash benchmarks/resnet20/profile_native.sh profile` | Collect a new trace with the existing build and print the table. |
+
+By default the script targets `CUDA_ARCH=80` and uses `JOBS=8`. It respects
+`CUDA_VISIBLE_DEVICES` and otherwise selects device 0. Set `PYTHON`, `CUDA_HOME`,
+`NVCC`, `NCCL_ROOT_DIR` or `NSYS` for nonstandard installations. The native
+model files go in `benchmarks/resnet20/outputs/native-sm80/`. For offline
+replay use this directory as `--outputs`. Build logs and profiling results
+are kept under `benchmarks/resnet20/logs/`.
+
 ## ResNet-20 kernel timing
 
 After building Cerium and compiling ResNet-20, run the following from the repository root in the CUDA environment with Cerium's Python dependencies and Nsight Systems. Set `NSYS` to the path of the `nsys` executable if necessary.
