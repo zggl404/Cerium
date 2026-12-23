@@ -96,6 +96,27 @@ The runner detects visible GPUs and evaluates supported 1-, 2-, 4-, and 8-GPU co
 
 To obtain access to the Llama 3.1-8B model weights, visit [`meta-llama/Llama-3.1-8B`](https://huggingface.co/meta-llama/Llama-3.1-8B), then follow the Llama setup guide.
 
+## ResNet-20 kernel timing
+
+After building Cerium and compiling ResNet-20, run the following from the repository root in the CUDA environment with Cerium's Python dependencies and Nsight Systems. Set `NSYS` to the path of the `nsys` executable if necessary.
+
+```bash
+python3 benchmarks/resnet20/profile_resnet20.py
+```
+
+The profiler runs the native single-GPU B33 model with CUDA Graphs. It uses bundled image 0 for warm-up and images 1–5 for measurement. Allow about 12 GiB of temporary disk space for fresh evaluation keys and plaintexts. Existing benchmark inputs are left untouched.
+
+The command prints a Markdown table and saves `table.md`, CSV breakdowns, `profile.json`, logs and the raw trace under a new `benchmarks/resnet20/logs/six-category-*/` directory. Only the table goes to stdout. Times and launch counts are per image. Percentages use unrounded GPU kernel durations. Kernel Sum counts overlapping launches in full and excludes transfers, setup, encryption and decryption.
+
+NTT includes both transform directions and fused correction. BConv covers base conversion. IP covers evaluation-key products. Elem-Op covers other arithmetic. Fused combines evaluation-key and plaintext products within one kernel, including ReLU scalar products. Other covers permutations, moves and remaining recognized conversions. The profiler checks each graph against the generated CUDA and IR before reporting totals.
+
+To regenerate the table from an earlier run without a GPU, pass its SQLite export and the matching generated sources. Preserve the `partition_0/ll.functions` and `partition_0/kernels_*.cu` files for all three modules.
+
+```bash
+python3 benchmarks/resnet20/profile_resnet20.py \
+  --sqlite /path/to/graph.sqlite --outputs /path/to/outputs
+```
+
 ## Repository guide
 
 | Path | Description |
